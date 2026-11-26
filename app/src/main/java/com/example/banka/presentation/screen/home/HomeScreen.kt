@@ -1,35 +1,26 @@
 package com.example.banka.presentation.screen.home
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.repeatOnLifecycle
+import com.example.banka.core.ui.ObserveAsEvents
+import com.example.banka.presentation.screen.home.component.BalanceCard
+import com.example.banka.presentation.screen.home.component.ExpenseListCard
+import com.example.banka.presentation.screen.home.component.ExpensesSectionHeader
+import com.example.banka.presentation.screen.home.component.HomeHeader
+import com.example.banka.presentation.screen.home.component.UnplannedExpenseSheet
+import com.example.banka.presentation.screen.home.component.WorkspaceMonthBar
 import com.example.banka.presentation.ui.theme.BankaTheme
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ListItem
+
 @Composable
 fun HomeRoute(
     onNavigateToNewExpense: () -> Unit,
@@ -37,107 +28,77 @@ fun HomeRoute(
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val openNewExpense by rememberUpdatedState(onNavigateToNewExpense)
-    val openExpenseDetail by rememberUpdatedState(onNavigateToExpenseDetail)
 
-    LaunchedEffect(viewModel, lifecycle) {
-        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            viewModel.effect.collect { effect ->
-                when (effect) {
-                    HomeEffect.NavigateToNewExpense -> openNewExpense()
-                    is HomeEffect.NavigateToExpenseDetail -> {
-                        openExpenseDetail(effect.expenseId)
-                    }
-                }
-            }
+    ObserveAsEvents(viewModel.effect) { effect ->
+        when (effect) {
+            HomeEffect.NavigateToNewExpense -> onNavigateToNewExpense()
+            is HomeEffect.NavigateToExpenseDetail -> onNavigateToExpenseDetail(effect.expenseId)
         }
     }
 
     HomeScreen(state = state, onIntent = viewModel::onIntent)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     state: HomeState,
     onIntent: (HomeIntent) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Surface(modifier = modifier.fillMaxSize()) {
-        Column(
+    Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
+        LazyColumn(
             modifier = Modifier
-                .verticalScroll(rememberScrollState())
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .fillMaxSize()
+                .padding(innerPadding),
+            contentPadding = PaddingValues(
+                horizontal = BankaTheme.spacing.screenMargin,
+                vertical = BankaTheme.spacing.md
+            ),
+            verticalArrangement = Arrangement.spacedBy(BankaTheme.spacing.md)
         ) {
-            Text("Ana ekran", style = MaterialTheme.typography.headlineMedium)
-
-            Button(
-                onClick = { onIntent(HomeIntent.UnplannedExpenseClicked) },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("Planlanmamış xərc")
+            item(key = "header") { HomeHeader() }
+            item(key = "workspace") {
+                WorkspaceMonthBar(workspaceName = state.workspaceName, month = state.month)
             }
-
-            OutlinedButton(
-                onClick = { onIntent(HomeIntent.NewExpenseClicked) },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("Yeni xərc")
+            item(key = "balance") { BalanceCard(summary = state.summary) }
+            item(key = "expensesHeader") {
+                ExpensesSectionHeader(
+                    onUnplannedClick = { onIntent(HomeIntent.UnplannedExpenseClicked) },
+                    onAddClick = { onIntent(HomeIntent.NewExpenseClicked) }
+                )
+            }
+            item(key = "expenses") {
+                ExpenseListCard(
+                    expenses = state.expenses,
+                    onExpenseClick = { id -> onIntent(HomeIntent.ExpenseClicked(id)) }
+                )
             }
         }
     }
 
-    if (state.isUnplannedExpenseOpen) {
-        val dismiss = { onIntent(HomeIntent.UnplannedExpenseDismissed) }
-
-        ModalBottomSheet(onDismissRequest = dismiss) {
-            UnplannedExpenseSheetContent(onDismiss = dismiss)
-        }
-    }
-}
-
-@Composable
-private fun UnplannedExpenseSheetContent(onDismiss: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Text(
-            text = "Planlanmamış xərc",
-            style = MaterialTheme.typography.titleLarge
+    state.unplannedForm?.let { form ->
+        UnplannedExpenseSheet(
+            form = form,
+            onAmountChange = { onIntent(HomeIntent.UnplannedAmountChanged(it)) },
+            onNoteChange = { onIntent(HomeIntent.UnplannedNoteChanged(it)) },
+            onSave = { onIntent(HomeIntent.UnplannedExpenseSaved) },
+            onDismiss = { onIntent(HomeIntent.UnplannedExpenseDismissed) }
         )
-        TextButton(onClick = onDismiss) {
-            Text("Bağla")
-        }
     }
 }
 
-@Preview(name = "Ana ekran", showBackground = true)
+@Preview(name = "Ana ekran", showBackground = true, heightDp = 900)
 @Composable
 private fun HomeScreenPreview() {
     BankaTheme {
-        HomeScreen(
-            state = HomeState(
-                expenses = listOf(
-                    HomeExpenseItem(id = 1L, title = "Qaz və elektrik"),
-                    HomeExpenseItem(id = 2L, title = "İpoteka krediti")
-                )
-            ),
-            onIntent = {}
-        )
+        HomeScreen(state = HomePreviewData.state, onIntent = {})
     }
 }
 
-@Preview(name = "Planlanmamış xərc — panel", showBackground = true, widthDp = 360)
+@Preview(name = "Ana ekran — boş", showBackground = true)
 @Composable
-private fun UnplannedExpenseSheetPreview() {
+private fun HomeScreenEmptyPreview() {
     BankaTheme {
-        Surface {
-            UnplannedExpenseSheetContent(onDismiss = {})
-        }
+        HomeScreen(state = HomePreviewData.emptyState, onIntent = {})
     }
 }

@@ -9,6 +9,15 @@ sealed interface BankaRoutes : NavKey {
     data object Home : BankaRoutes
 
     @Serializable
+    data object Expenses : BankaRoutes
+
+    @Serializable
+    data object Savings : BankaRoutes
+
+    @Serializable
+    data object Settings : BankaRoutes
+
+    @Serializable
     data object NewExpense : BankaRoutes
 
     @Serializable

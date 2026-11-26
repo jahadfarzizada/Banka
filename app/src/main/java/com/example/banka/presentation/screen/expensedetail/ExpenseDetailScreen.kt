@@ -1,5 +1,4 @@
-package com.example.banka.presentation.expensedetail
-
+package com.example.banka.presentation.screen.expensedetail
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme

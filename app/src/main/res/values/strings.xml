@@ -1,3 +1,30 @@
 <resources>
     <string name="app_name">Banka</string>
+    <string name="home_unplanned_expense">Planlanmamış xərc</string>
+    <string name="expense_detail_title">Xərc detalları</string>
+    <string name="expense_detail_number">Xərc №%1$d</string>
+    <string name="common_close">Bağla</string>
+    <string name="common_back">Geri</string>
+
+
+    <string name="nav_home">Ana ekran</string>
+    <string name="nav_expenses">Xərclər</string>
+    <string name="nav_savings">Yığım</string>
+    <string name="nav_settings">Ayarlar</string>
+
+    <string name="home_workspace_label">İş sahəsi:</string>
+    <string name="home_balance">Aylıq qalıq</string>
+    <string name="home_income">Gəlir</string>
+    <string name="home_expenses">Xərclər</string>
+    <string name="home_carryover">Keçən aydan qalan xərc:</string>
+    <string name="home_unplanned_short">+ Plansız xərc</string>
+    <string name="home_add_expense">Xərc</string>
+    <string name="home_empty_expenses">Bu ay hələ xərc yoxdur</string>
+    <string name="unplanned_amount">Məbləğ</string>
+    <string name="unplanned_note">Qeyd</string>
+    <string name="unplanned_note_hint">(istəyə bağlı)</string>
+    <string name="unplanned_note_placeholder">Təcili təmir</string>
+    <string name="category_unplanned">Planlanmamış</string>
+    <string name="attribute_one_time">Birdəfəlik</string>
+    <string name="common_save">Yadda saxla</string>
 </resources>

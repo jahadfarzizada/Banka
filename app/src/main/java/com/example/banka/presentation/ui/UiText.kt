@@ -1,0 +1,16 @@
+package com.example.banka.core.ui
+
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+
+sealed interface UiText {
+    data class Dynamic(val value: String) : UiText
+    data class Resource(@StringRes val id: Int) : UiText
+}
+
+@Composable
+fun UiText.asString(): String = when (this) {
+    is UiText.Dynamic -> value
+    is UiText.Resource -> stringResource(id)
+}

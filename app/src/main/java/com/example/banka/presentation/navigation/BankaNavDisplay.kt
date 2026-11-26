@@ -1,58 +1,73 @@
 package com.example.banka.presentation.navigation
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
-import androidx.navigation3.runtime.rememberNavBackStack
-import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import com.example.banka.presentation.expensedetail.ExpenseDetailScreen
-import com.example.banka.presentation.newexpense.NewExpenseScreen
-
+import com.example.banka.presentation.screen.expensedetail.ExpenseDetailScreen
+import com.example.banka.presentation.screen.expenses.ExpensesScreen
 import com.example.banka.presentation.screen.home.HomeRoute
-
+import com.example.banka.presentation.screen.newexpense.NewExpenseRoute
+import com.example.banka.presentation.screen.newexpense.NewExpenseScreen
+import com.example.banka.presentation.screen.savings.SavingsScreen
+import com.example.banka.presentation.screen.settings.SettingsScreen
 
 @Composable
 fun BankaNavDisplay(modifier: Modifier = Modifier) {
-    val backStack = rememberNavBackStack(BankaRoutes.Home)
+    val navigationState = rememberNavigationState()
+    val navigator = remember(navigationState) { Navigator(navigationState) }
 
-    val goBack: () -> Unit = {
-        if (backStack.size > 1) {
-            backStack.removeAt(backStack.lastIndex)
+    val entryProvider = entryProvider<NavKey> {
+        entry<BankaRoutes.Home> {
+            HomeRoute(
+                onNavigateToNewExpense = { navigator.navigate(BankaRoutes.NewExpense) },
+                onNavigateToExpenseDetail = { id -> navigator.navigate(BankaRoutes.ExpenseDetail(id)) }
+            )
+        }
+        entry<BankaRoutes.Expenses> { ExpensesScreen() }
+        entry<BankaRoutes.Savings> { SavingsScreen() }
+        entry<BankaRoutes.Settings> { SettingsScreen() }
+        entry<BankaRoutes.NewExpense> {
+            entry<BankaRoutes.NewExpense> {
+                NewExpenseRoute(onBack = navigator::goBack)
+            }
+        }
+        entry<BankaRoutes.ExpenseDetail> { key ->
+            ExpenseDetailScreen(expenseId = key.expenseId, onBack = navigator::goBack)
         }
     }
 
-    NavDisplay(
+    Scaffold(
         modifier = modifier,
-        backStack = backStack,
-        onBack = goBack,
-        entryDecorators = listOf(
-            rememberSaveableStateHolderNavEntryDecorator(),
-            rememberViewModelStoreNavEntryDecorator()
-        ),
-        entryProvider = entryProvider {
-            entry<BankaRoutes.Home> {
-                HomeRoute(
-                    onNavigateToNewExpense = {
-                        backStack.add(BankaRoutes.NewExpense)
-                    },
-                    onNavigateToExpenseDetail = { expenseId ->
-                        backStack.add(BankaRoutes.ExpenseDetail(expenseId))
-                    }
-                )
-            }
-
-            entry<BankaRoutes.NewExpense> {
-                NewExpenseScreen(onBack = goBack)
-            }
-
-            entry<BankaRoutes.ExpenseDetail> { key ->
-                ExpenseDetailScreen(
-                    expenseId = key.expenseId,
-                    onBack = goBack
+        contentWindowInsets = WindowInsets(0),
+        bottomBar = {
+            AnimatedVisibility(
+                visible = navigationState.isAtTopLevel,
+                enter = slideInVertically { it },
+                exit = slideOutVertically { it }
+            ) {
+                BankaBottomBar(
+                    selected = navigationState.currentDestination,
+                    onSelect = navigator::selectTab
                 )
             }
         }
-    )
+    ) { innerPadding ->
+        NavDisplay(
+            entries = navigationState.toDecoratedEntries(entryProvider),
+            onBack = navigator::goBack,
+            modifier = Modifier
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding)
+        )
+    }
 }
