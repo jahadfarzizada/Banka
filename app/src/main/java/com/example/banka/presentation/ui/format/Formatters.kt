@@ -33,3 +33,21 @@ fun LocalDate.toDayMonth(): String = format(DayMonthFormatter)
 
 fun YearMonth.toMonthYear(): String =
     format(MonthYearFormatter).replaceFirstChar { it.titlecase(AzLocale) }
+
+private val FullDateFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy", AzLocale)
+
+fun LocalDate.toFullDate(): String = format(FullDateFormatter)
+
+fun Int.azOrdinalSuffix(): String {
+    val lastDigit = this % 10
+    val key = if (lastDigit != 0) lastDigit else (this / 10 % 10) * 10
+    return when (key) {
+        2, 7, 20 -> "si"
+        3, 4 -> "ü"
+        6 -> "sı"
+        9, 10, 30 -> "u"
+        else -> "i"
+    }
+}
+
+fun Money.formatAsIncome(): String = "+$NBSP${format()}"

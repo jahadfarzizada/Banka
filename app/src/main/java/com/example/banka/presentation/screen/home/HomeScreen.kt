@@ -25,6 +25,7 @@ import com.example.banka.presentation.ui.theme.BankaTheme
 fun HomeRoute(
     onNavigateToNewExpense: () -> Unit,
     onNavigateToExpenseDetail: (Long) -> Unit,
+    onNavigateToIncomes: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -33,6 +34,7 @@ fun HomeRoute(
         when (effect) {
             HomeEffect.NavigateToNewExpense -> onNavigateToNewExpense()
             is HomeEffect.NavigateToExpenseDetail -> onNavigateToExpenseDetail(effect.expenseId)
+
         }
     }
 

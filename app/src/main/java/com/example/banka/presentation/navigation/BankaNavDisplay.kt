@@ -13,11 +13,12 @@ import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
-import com.example.banka.presentation.screen.expensedetail.ExpenseDetailScreen
+import com.example.banka.presentation.screen.expensedetail.ExpenseDetailRoute
 import com.example.banka.presentation.screen.expenses.ExpensesScreen
 import com.example.banka.presentation.screen.home.HomeRoute
+import com.example.banka.presentation.screen.incomes.IncomesRoute
 import com.example.banka.presentation.screen.newexpense.NewExpenseRoute
-import com.example.banka.presentation.screen.newexpense.NewExpenseScreen
+import com.example.banka.presentation.screen.newincome.NewIncomeRoute
 import com.example.banka.presentation.screen.savings.SavingsScreen
 import com.example.banka.presentation.screen.settings.SettingsScreen
 
@@ -30,19 +31,24 @@ fun BankaNavDisplay(modifier: Modifier = Modifier) {
         entry<BankaRoutes.Home> {
             HomeRoute(
                 onNavigateToNewExpense = { navigator.navigate(BankaRoutes.NewExpense) },
-                onNavigateToExpenseDetail = { id -> navigator.navigate(BankaRoutes.ExpenseDetail(id)) }
+                onNavigateToExpenseDetail = { id -> navigator.navigate(BankaRoutes.ExpenseDetail(id)) },
+                onNavigateToIncomes = { navigator.navigate(BankaRoutes.Incomes) }
             )
         }
         entry<BankaRoutes.Expenses> { ExpensesScreen() }
         entry<BankaRoutes.Savings> { SavingsScreen() }
         entry<BankaRoutes.Settings> { SettingsScreen() }
         entry<BankaRoutes.NewExpense> {
-            entry<BankaRoutes.NewExpense> {
-                NewExpenseRoute(onBack = navigator::goBack)
-            }
+            NewExpenseRoute(onBack = navigator::goBack)
         }
         entry<BankaRoutes.ExpenseDetail> { key ->
-            ExpenseDetailScreen(expenseId = key.expenseId, onBack = navigator::goBack)
+            ExpenseDetailRoute(expenseId = key.expenseId, onBack = navigator::goBack)
+        }
+        entry<BankaRoutes.Incomes> {
+            IncomesRoute(onNavigateToNewIncome = { navigator.navigate(BankaRoutes.NewIncome) })
+        }
+        entry<BankaRoutes.NewIncome> {
+            NewIncomeRoute(onBack = navigator::goBack)
         }
     }
 

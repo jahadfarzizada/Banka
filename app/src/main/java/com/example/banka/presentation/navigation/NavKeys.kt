@@ -22,4 +22,10 @@ sealed interface BankaRoutes : NavKey {
 
     @Serializable
     data class ExpenseDetail(val expenseId: Long) : BankaRoutes
+
+    @Serializable
+    data object Incomes : BankaRoutes
+
+    @Serializable
+    data object NewIncome : BankaRoutes
 }

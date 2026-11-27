@@ -43,8 +43,8 @@ import com.example.banka.presentation.ui.component.BankaTextField
 import com.example.banka.presentation.ui.format.CURRENCY_SYMBOL
 import com.example.banka.presentation.ui.theme.BankaTheme
 import kotlinx.coroutines.launch
+import com.example.banka.presentation.ui.format.AMOUNT_PLACEHOLDER
 
-private const val AMOUNT_PLACEHOLDER = "0.00"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

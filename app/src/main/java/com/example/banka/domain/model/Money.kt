@@ -14,6 +14,7 @@ value class Money(val minorUnits: Long) : Comparable<Money> {
 
     override fun compareTo(other: Money): Int = minorUnits.compareTo(other.minorUnits)
 
+    operator fun unaryMinus(): Money = Money(-minorUnits)
     fun toBigDecimal(): BigDecimal = BigDecimal.valueOf(minorUnits, MINOR_SCALE)
 
     companion object {
@@ -33,3 +34,5 @@ value class Money(val minorUnits: Long) : Comparable<Money> {
                 ?.let(::Money)
     }
 }
+
+fun Iterable<Money>.sum(): Money = fold(Money.Zero, Money::plus)

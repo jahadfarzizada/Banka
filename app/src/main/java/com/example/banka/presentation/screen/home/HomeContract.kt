@@ -34,7 +34,7 @@ data class UnplannedExpenseForm(
 }
 
 data class HomeState(
-    val workspaceName: String,
+    val workspaceName: String = "",
     val month: YearMonth,
     val summary: BudgetSummary = BudgetSummary(),
     val expenses: List<HomeExpenseItem> = emptyList(),
@@ -49,6 +49,8 @@ sealed interface HomeIntent {
     data object UnplannedExpenseSaved : HomeIntent
     data object NewExpenseClicked : HomeIntent
     data class ExpenseClicked(val expenseId: Long) : HomeIntent
+
+
 }
 
 sealed interface HomeEffect {

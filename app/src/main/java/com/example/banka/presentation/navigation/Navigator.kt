@@ -5,9 +5,13 @@ import androidx.navigation3.runtime.NavKey
 class Navigator(private val state: NavigationState) {
 
     fun navigate(route: NavKey) {
-        state.currentStack.add(route)
+        val destination = TopLevelDestination.entries.firstOrNull { it.route == route }
+        if (destination != null) {
+            selectTab(destination)
+        } else {
+            state.currentStack.add(route)
+        }
     }
-
     fun selectTab(destination: TopLevelDestination) {
         if (state.currentDestination == destination) {
             popToRoot()
@@ -31,3 +35,4 @@ class Navigator(private val state: NavigationState) {
         }
     }
 }
+

@@ -1,11 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Banka</string>
-    <string name="home_unplanned_expense">Planlanmamış xərc</string>
-    <string name="expense_detail_title">Xərc detalları</string>
-    <string name="expense_detail_number">Xərc №%1$d</string>
+
+    <string name="common_save">Yadda saxla</string>
     <string name="common_close">Bağla</string>
     <string name="common_back">Geri</string>
-
+    <string name="common_ok">Təsdiq</string>
+    <string name="common_cancel">Ləğv et</string>
 
     <string name="nav_home">Ana ekran</string>
     <string name="nav_expenses">Xərclər</string>
@@ -18,13 +19,91 @@
     <string name="home_expenses">Xərclər</string>
     <string name="home_carryover">Keçən aydan qalan xərc:</string>
     <string name="home_unplanned_short">+ Plansız xərc</string>
+    <string name="home_unplanned_expense">Planlanmamış xərc</string>
     <string name="home_add_expense">Xərc</string>
     <string name="home_empty_expenses">Bu ay hələ xərc yoxdur</string>
+
     <string name="unplanned_amount">Məbləğ</string>
     <string name="unplanned_note">Qeyd</string>
     <string name="unplanned_note_hint">(istəyə bağlı)</string>
     <string name="unplanned_note_placeholder">Təcili təmir</string>
+
+    <string name="category_utilities">Kommunal</string>
+    <string name="category_credit">Kredit</string>
+    <string name="category_personal_debt">Əl borcu</string>
+    <string name="category_subscription">Abunəlik</string>
+    <string name="category_other">Digər</string>
     <string name="category_unplanned">Planlanmamış</string>
+
+    <string name="attribute_monthly">Aylıq</string>
     <string name="attribute_one_time">Birdəfəlik</string>
-    <string name="common_save">Yadda saxla</string>
+    <string name="attribute_fixed">Sabit</string>
+    <string name="attribute_variable">Dəyişən</string>
+    <string name="attribute_short_term">Qısamüddətli</string>
+    <string name="attribute_long_term">Uzunmüddətli</string>
+
+    <string name="expense_detail_title">Xərc detalları</string>
+    <string name="expense_detail_number">Xərc №%1$d</string>
+
+    <string name="new_expense_title">Yeni borc / xərc</string>
+    <string name="new_expense_workspace">İş sahəsi</string>
+    <string name="new_expense_active">Aktiv</string>
+    <string name="new_expense_name">Borcun adı və ikonu</string>
+    <string name="new_expense_pick_icon">İkon seçin</string>
+    <string name="new_expense_name_placeholder">Məs. Telefon krediti</string>
+    <string name="new_expense_category">Kateqoriya</string>
+    <string name="new_expense_recurrence">Təkrarlanma</string>
+    <string name="new_expense_term">Müddət</string>
+    <string name="new_expense_monthly_amount">Aylıq məbləğ</string>
+    <string name="new_expense_amount">Məbləğ</string>
+    <string name="new_expense_dates">Tarix parametrləri</string>
+    <string name="new_expense_start_date">Başlanğıc tarixi *</string>
+    <string name="new_expense_payment_date">Ödəniş tarixi *</string>
+    <string name="new_expense_payment_day">Aylıq ödəniş günü</string>
+    <string name="new_expense_payment_day_value">Hər ayın %1$d-%2$s</string>
+    <string name="new_expense_end_date">Bitmə tarixi</string>
+    <string name="new_expense_open_ended">Müddətsiz</string>
+    <string name="new_expense_end_date_error">Bitmə tarixi başlanğıcdan əvvəl ola bilməz</string>
+    <string name="new_expense_info_title">Təhlükəsiz sinxronizasiya</string>
+    <string name="new_expense_info_body">Bu borc/xərc dərhal «%1$s» büdcənizdə qeydə alınacaq və cədvələ əlavə ediləcək.</string>
+    <string name="new_expense_cancel">Ləğv et və qayıt</string>
+    <string name="expense_detail_date">Tarix</string>
+    <string name="expense_detail_start_date">Başlanğıc tarixi</string>
+    <string name="expense_detail_share">Qəbzi paylaş</string>
+    <string name="expense_detail_more">Digər əməliyyatlar</string>
+    <string name="expense_detail_delete">Sil</string>
+    <string name="expense_detail_delete_title">Xərc silinsin?</string>
+    <string name="expense_detail_delete_message">«%1$s» büdcədən birdəfəlik silinəcək. Bu əməliyyatı geri qaytarmaq olmaz.</string>
+    <string name="expense_detail_not_found">Xərc tapılmadı</string>
+    <string name="expense_detail_receipt">Banka — xərc qəbzi\n%1$s: %2$s\nKateqoriya: %3$s\nTarix: %4$s\nİş sahəsi: %5$s</string>
+    <string name="income_category_main_job">Əsas iş</string>
+    <string name="income_category_side_job">Əlavə iş</string>
+    <string name="income_category_business">Biznes</string>
+    <string name="income_category_other">Digər</string>
+    <string name="income_recurrence_permanent">Daimi</string>
+    <string name="income_recurrence_until">Müddətli</string>
+    <string name="income_recurrence_one_time">Birdəfəlik</string>
+    <string name="incomes_period">%1$s – %2$s</string>
+    <string name="incomes_finished">Bitib</string>
+    <string name="new_income_title">Yeni gəlir</string>
+    <string name="new_income_name">Gəlirin adı</string>
+    <string name="new_income_name_placeholder">Məs. Bravo maaşı</string>
+    <string name="new_income_source">Gəlir mənbəyi</string>
+    <string name="new_income_type">Gəlirin növü</string>
+    <string name="new_income_monthly_amount">Aylıq xalis məbləğ</string>
+    <string name="new_income_amount">Xalis məbləğ</string>
+    <string name="new_income_start_date">Başlanğıc tarixi *</string>
+    <string name="new_income_receive_date">Daxilolma tarixi *</string>
+    <string name="new_income_end_date">Son daxilolma tarixi *</string>
+    <string name="common_delete">Sil</string>
+    <string name="incomes_title">Gəlirlər</string>
+    <string name="incomes_monthly_total">Aylıq gəlir · %1$s</string>
+    <string name="incomes_sources">Mənbələr</string>
+    <string name="incomes_add">Gəlir</string>
+    <string name="incomes_empty">Hələ gəlir mənbəyi yoxdur</string>
+    <string name="incomes_since">Başlanğıc: %1$s</string>
+    <string name="incomes_upcoming">Gələcək</string>
+    <string name="income_delete_title">Gəlir silinsin?</string>
+    <string name="income_delete_message">«%1$s» büdcədən silinəcək və keçmiş ayların qalığı yenidən hesablanacaq.</string>
+    <string name="nav_incomes">Gəlirlər</string>
 </resources>

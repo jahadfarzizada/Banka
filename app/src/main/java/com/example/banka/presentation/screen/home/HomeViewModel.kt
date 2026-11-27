@@ -1,24 +1,35 @@
 package com.example.banka.presentation.screen.home
 
-import com.example.banka.R
+import androidx.lifecycle.viewModelScope
 import com.example.banka.core.mvi.MviViewModel
-import com.example.banka.core.ui.UiText
+import com.example.banka.domain.usecase.AddUnplannedExpenseUseCase
+import com.example.banka.domain.usecase.ObserveMonthlyBudgetUseCase
+import com.example.banka.presentation.mapper.toHomeItem
+import com.example.banka.presentation.ui.format.isValidAmountInput
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
-import java.time.LocalDate
 import java.time.YearMonth
 import javax.inject.Inject
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    private val clock: Clock
+    private val observeMonthlyBudget: ObserveMonthlyBudgetUseCase,
+    private val addUnplannedExpense: AddUnplannedExpenseUseCase,
+    clock: Clock
 ) : MviViewModel<HomeState, HomeIntent, HomeEffect>(
-    initialState = HomeState(
-        workspaceName = DEFAULT_WORKSPACE,
-        month = YearMonth.now(clock)
-    )
+    initialState = HomeState(month = YearMonth.now(clock))
 ) {
-    private var nextLocalId = 1L
+    private val month = MutableStateFlow(currentState.month)
+
+    init {
+        observeBudget()
+    }
 
     override fun onIntent(intent: HomeIntent) {
         when (intent) {
@@ -31,7 +42,7 @@ class HomeViewModel @Inject constructor(
             }
 
             is HomeIntent.UnplannedAmountChanged -> updateForm {
-                if (AMOUNT_INPUT.matches(intent.value)) copy(amount = intent.value) else this
+                if (intent.value.isValidAmountInput()) copy(amount = intent.value) else this
             }
 
             is HomeIntent.UnplannedNoteChanged -> updateForm {
@@ -48,6 +59,23 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun observeBudget() {
+        month
+            .flatMapLatest { observeMonthlyBudget(it) }
+            .onEach { budget ->
+                setState {
+                    copy(
+                        workspaceName = budget.workspace.name,
+                        month = budget.month,
+                        summary = budget.summary,
+                        expenses = budget.expenses.map { it.toHomeItem() }
+                    )
+                }
+            }
+            .launchIn(viewModelScope)
+    }
+
     private fun updateForm(reducer: UnplannedExpenseForm.() -> UnplannedExpenseForm) {
         setState { copy(unplannedForm = unplannedForm?.reducer()) }
     }
@@ -55,36 +83,11 @@ class HomeViewModel @Inject constructor(
     private fun saveUnplannedExpense() {
         val form = currentState.unplannedForm ?: return
         val amount = form.parsedAmount ?: return
-        val title = form.note.trim()
-            .takeIf { it.isNotEmpty() }
-            ?.let(UiText::Dynamic)
-            ?: UiText.Resource(R.string.home_unplanned_expense)
-
-        val expense = HomeExpenseItem(
-            id = nextLocalId++,
-            title = title,
-            iconRes = R.drawable.ic_bolt,
-            date = LocalDate.now(clock),
-            category = HomeExpenseCategory(
-                label = UiText.Resource(R.string.category_unplanned),
-                iconRes = R.drawable.ic_bolt
-            ),
-            attributes = listOf(UiText.Resource(R.string.attribute_one_time)),
-            amount = amount
-        )
-
-        setState {
-            copy(
-                expenses = listOf(expense) + expenses,
-                summary = summary.copy(expenses = summary.expenses + amount),
-                unplannedForm = null
-            )
-        }
+        setState { copy(unplannedForm = null) }
+        viewModelScope.launch { addUnplannedExpense(amount, form.note) }
     }
 
     private companion object {
-        const val DEFAULT_WORKSPACE = "Home"
         const val MAX_NOTE_LENGTH = 60
-        val AMOUNT_INPUT = Regex("""^\d{0,9}([.,]\d{0,2})?$""")
     }
 }

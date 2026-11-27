@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -29,7 +30,9 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
+import com.example.banka.presentation.ui.theme.BankaShadows
 import com.example.banka.presentation.ui.theme.BankaTheme
+import com.example.banka.presentation.ui.theme.bankaShadow
 
 @Composable
 fun BankaTextField(
@@ -39,6 +42,7 @@ fun BankaTextField(
     placeholder: String? = null,
     suffix: String? = null,
     textStyle: TextStyle = MaterialTheme.typography.bodyMedium,
+    prominent: Boolean = false,
     isError: Boolean = false,
     singleLine: Boolean = true,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
@@ -54,7 +58,10 @@ fun BankaTextField(
         isFocused -> colors.primary
         else -> Color.Transparent
     }
-    val containerColor = if (isFocused) colors.surfaceContainerLowest else colors.surfaceContainerLow
+    val containerColor = when {
+        prominent || isFocused -> colors.surfaceContainerLowest
+        else -> colors.surfaceContainerLow
+    }
 
     BasicTextField(
         value = value,
@@ -69,6 +76,8 @@ fun BankaTextField(
         decorationBox = { innerTextField ->
             Row(
                 modifier = Modifier
+                    .heightIn(min = if (prominent) BankaTheme.sizes.inputHeight else Dp.Unspecified)
+                    .then(if (prominent) Modifier.bankaShadow(BankaShadows.card, shape) else Modifier)
                     .clip(shape)
                     .background(containerColor)
                     .border(Dp.Hairline, borderColor, shape)
