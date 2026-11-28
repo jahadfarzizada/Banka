@@ -29,6 +29,7 @@ class IncomesViewModel @Inject constructor(
     override fun onIntent(intent: IncomesIntent) {
         when (intent) {
             IncomesIntent.AddClicked -> sendEffect(IncomesEffect.NavigateToNewIncome)
+            is IncomesIntent.IncomeClicked -> sendEffect(IncomesEffect.NavigateToEditIncome(intent.incomeId))
             is IncomesIntent.DeleteClicked -> setState { copy(pendingDelete = intent.income) }
             IncomesIntent.DeleteDismissed -> setState { copy(pendingDelete = null) }
             IncomesIntent.DeleteConfirmed -> delete()

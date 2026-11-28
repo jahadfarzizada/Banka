@@ -3,31 +3,45 @@ package com.example.banka.presentation.screen.newexpense
 import androidx.lifecycle.viewModelScope
 import com.example.banka.core.mvi.MviViewModel
 import com.example.banka.domain.model.Expense
-import com.example.banka.domain.model.Schedule
 import com.example.banka.domain.model.Money
+import com.example.banka.domain.model.Schedule
 import com.example.banka.domain.usecase.AddExpenseUseCase
+import com.example.banka.domain.usecase.GetExpenseUseCase
 import com.example.banka.domain.usecase.ObserveCurrentWorkspaceUseCase
+import com.example.banka.domain.usecase.UpdateExpenseUseCase
 import com.example.banka.presentation.ui.format.isValidAmountInput
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.LocalDate
-import javax.inject.Inject
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
-@HiltViewModel
-class NewExpenseViewModel @Inject constructor(
+@HiltViewModel(assistedFactory = NewExpenseViewModel.Factory::class)
+class NewExpenseViewModel @AssistedInject constructor(
+    @Assisted expenseId: Long?,
     observeCurrentWorkspace: ObserveCurrentWorkspaceUseCase,
+    private val getExpense: GetExpenseUseCase,
     private val addExpense: AddExpenseUseCase,
+    private val updateExpense: UpdateExpenseUseCase,
     clock: Clock
 ) : MviViewModel<NewExpenseState, NewExpenseIntent, NewExpenseEffect>(
-    initialState = NewExpenseState.initial(LocalDate.now(clock))
+    initialState = NewExpenseState.initial(LocalDate.now(clock)).copy(
+        isEditing = expenseId != null,
+        isLoading = expenseId != null
+    )
 ) {
+    private var original: Expense? = null
+
     init {
         observeCurrentWorkspace()
             .onEach { workspace -> setState { copy(workspaceName = workspace.name) } }
             .launchIn(viewModelScope)
+
+        if (expenseId != null) load(expenseId)
     }
 
     override fun onIntent(intent: NewExpenseIntent) {
@@ -51,6 +65,18 @@ class NewExpenseViewModel @Inject constructor(
         }
     }
 
+    private fun load(expenseId: Long) {
+        viewModelScope.launch {
+            val expense = getExpense(expenseId)
+            if (expense == null) {
+                sendEffect(NewExpenseEffect.NavigateBack)
+                return@launch
+            }
+            original = expense
+            setState { NewExpenseState.from(expense).copy(workspaceName = workspaceName) }
+        }
+    }
+
     private fun save() {
         val state = currentState
         val amount = state.parsedAmount ?: return
@@ -58,7 +84,13 @@ class NewExpenseViewModel @Inject constructor(
 
         setState { copy(isSaving = true) }
         viewModelScope.launch {
-            addExpense(state.toExpense(amount))
+            val expense = state.toExpense(amount)
+            val existing = original
+            if (existing == null) {
+                addExpense(expense)
+            } else {
+                updateExpense(expense.copy(id = existing.id, workspaceId = existing.workspaceId))
+            }
             sendEffect(NewExpenseEffect.NavigateBack)
         }
     }
@@ -81,6 +113,11 @@ class NewExpenseViewModel @Inject constructor(
         amountType = amountType,
         term = term.takeIf { recurrence == Recurrence.MONTHLY }
     )
+
+    @AssistedFactory
+    interface Factory {
+        fun create(expenseId: Long?): NewExpenseViewModel
+    }
 
     private companion object {
         const val MAX_TITLE_LENGTH = 40

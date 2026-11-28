@@ -26,6 +26,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.banka.R
 import com.example.banka.core.ui.ObserveAsEvents
+import com.example.banka.domain.model.IncomeCategory
 import com.example.banka.presentation.screen.newincome.component.IncomeAmountSection
 import com.example.banka.presentation.screen.newincome.component.IncomeDatesSection
 import com.example.banka.presentation.screen.newincome.component.IncomeNameSection
@@ -43,7 +44,11 @@ private enum class IncomeDateTarget { START, END }
 @Composable
 fun NewIncomeRoute(
     onBack: () -> Unit,
-    viewModel: NewIncomeViewModel = hiltViewModel()
+    incomeId: Long? = null,
+    viewModel: NewIncomeViewModel =
+        hiltViewModel<NewIncomeViewModel, NewIncomeViewModel.Factory>(
+            creationCallback = { factory -> factory.create(incomeId) }
+        )
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -76,7 +81,12 @@ fun NewIncomeScreen(
                 .padding(bottom = BankaTheme.spacing.xl),
             verticalArrangement = Arrangement.spacedBy(BankaTheme.spacing.md)
         ) {
-            BankaTopBar(title = stringResource(R.string.new_income_title), onBack = onBack)
+            BankaTopBar(
+                title = stringResource(
+                    if (state.isEditing) R.string.edit_income_title else R.string.new_income_title
+                ),
+                onBack = onBack
+            )
 
             WorkspaceBadge(name = state.workspaceName)
 
@@ -168,7 +178,7 @@ private fun NewIncomeOneTimePreview() {
         NewIncomeScreen(
             state = NewIncomeState.initial(YearMonth.of(2026, 11)).copy(
                 workspaceName = "Home",
-                category = com.example.banka.domain.model.IncomeCategory.BUSINESS,
+                category = IncomeCategory.BUSINESS,
                 recurrence = IncomeRecurrence.ONE_TIME
             ),
             onIntent = {},

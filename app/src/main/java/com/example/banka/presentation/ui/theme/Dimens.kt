@@ -28,6 +28,7 @@ data class BankaSizes(
     val detailIcon: Dp = 64.dp,
     val topBarAction: Dp = 40.dp,
     val iconLarge: Dp = 32.dp,
+    val progressHeight: Dp = 8.dp,
     val iconBox: Dp = 36.dp,
     val badgeSmall: Dp = 32.dp,
     val workspaceIcon: Dp = 24.dp,

@@ -1,6 +1,5 @@
 package com.example.banka.presentation.screen.expensedetail
 
-import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,7 +13,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -29,19 +27,16 @@ import com.example.banka.domain.model.Expense
 import com.example.banka.domain.model.ExpenseCategory
 import com.example.banka.domain.model.ExpenseDetail
 import com.example.banka.domain.model.ExpenseIcon
-import com.example.banka.domain.model.Schedule
 import com.example.banka.domain.model.ExpenseTerm
 import com.example.banka.domain.model.Money
+import com.example.banka.domain.model.Schedule
 import com.example.banka.presentation.mapper.displayTitle
-import com.example.banka.presentation.mapper.labelRes
 import com.example.banka.presentation.screen.expensedetail.component.DeleteExpenseDialog
 import com.example.banka.presentation.screen.expensedetail.component.ExpenseHeroCard
 import com.example.banka.presentation.screen.expensedetail.component.ExpenseInfoCard
 import com.example.banka.presentation.screen.expensedetail.component.ExpenseMoreMenu
 import com.example.banka.presentation.ui.component.BankaPrimaryButton
 import com.example.banka.presentation.ui.component.BankaTopBar
-import com.example.banka.presentation.ui.format.format
-import com.example.banka.presentation.ui.format.toFullDate
 import com.example.banka.presentation.ui.theme.BankaTheme
 import java.time.LocalDate
 
@@ -49,6 +44,7 @@ import java.time.LocalDate
 fun ExpenseDetailRoute(
     expenseId: Long,
     onBack: () -> Unit,
+    onEdit: (Long) -> Unit,
     viewModel: ExpenseDetailViewModel =
         hiltViewModel<ExpenseDetailViewModel, ExpenseDetailViewModel.Factory>(
             creationCallback = { factory -> factory.create(expenseId) }
@@ -59,6 +55,7 @@ fun ExpenseDetailRoute(
     ObserveAsEvents(viewModel.effect) { effect ->
         when (effect) {
             ExpenseDetailEffect.NavigateBack -> onBack()
+            is ExpenseDetailEffect.NavigateToEdit -> onEdit(effect.expenseId)
         }
     }
 
@@ -109,9 +106,9 @@ fun ExpenseDetailScreen(
                     ExpenseHeroCard(expense = detail.expense)
                     ExpenseInfoCard(detail = detail)
                     BankaPrimaryButton(
-                        text = stringResource(R.string.expense_detail_share),
-                        onClick = rememberShareReceipt(detail),
-                        icon = painterResource(R.drawable.ic_receipt_long),
+                        text = stringResource(R.string.expense_detail_edit),
+                        onClick = { onIntent(ExpenseDetailIntent.EditClicked) },
+                        icon = painterResource(R.drawable.ic_edit),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(top = BankaTheme.spacing.sm)
@@ -127,27 +124,6 @@ fun ExpenseDetailScreen(
             onConfirm = { onIntent(ExpenseDetailIntent.DeleteConfirmed) },
             onDismiss = { onIntent(ExpenseDetailIntent.DeleteDismissed) }
         )
-    }
-}
-
-@Composable
-private fun rememberShareReceipt(detail: ExpenseDetail): () -> Unit {
-    val context = LocalContext.current
-    val expense = detail.expense
-    val receipt = stringResource(
-        R.string.expense_detail_receipt,
-        expense.displayTitle().asString(),
-        expense.amount.format(),
-        stringResource(expense.category.labelRes),
-        expense.schedule.firstDate.toFullDate(),
-        detail.workspaceName
-    )
-
-    return {
-        val send = Intent(Intent.ACTION_SEND)
-            .setType("text/plain")
-            .putExtra(Intent.EXTRA_TEXT, receipt)
-        context.startActivity(Intent.createChooser(send, null))
     }
 }
 

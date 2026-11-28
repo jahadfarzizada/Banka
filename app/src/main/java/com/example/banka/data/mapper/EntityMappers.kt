@@ -11,8 +11,7 @@ import com.example.banka.domain.model.Schedule
 import com.example.banka.domain.model.Workspace
 import java.time.LocalDate
 
-fun WorkspaceEntity.toDomain() = Workspace(id = id, name = name)
-
+fun WorkspaceEntity.toDomain() = Workspace(id = id, name = name, isDefault = isDefault)
 fun IncomeEntity.toDomain() = Income(
     id = id,
     workspaceId = workspaceId,

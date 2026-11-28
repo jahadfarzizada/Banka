@@ -33,13 +33,13 @@ import com.example.banka.presentation.screen.incomes.component.IncomeSummaryCard
 import com.example.banka.presentation.ui.component.BankaButtonSize
 import com.example.banka.presentation.ui.component.BankaConfirmDialog
 import com.example.banka.presentation.ui.component.BankaPrimaryButton
-import com.example.banka.presentation.ui.component.BankaTopBar
 import com.example.banka.presentation.ui.theme.BankaTheme
 import java.time.YearMonth
 
 @Composable
 fun IncomesRoute(
     onNavigateToNewIncome: () -> Unit,
+    onNavigateToEditIncome: (Long) -> Unit,
     viewModel: IncomesViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -47,6 +47,7 @@ fun IncomesRoute(
     ObserveAsEvents(viewModel.effect) { effect ->
         when (effect) {
             IncomesEffect.NavigateToNewIncome -> onNavigateToNewIncome()
+            is IncomesEffect.NavigateToEditIncome -> onNavigateToEditIncome(effect.incomeId)
         }
     }
 
@@ -57,7 +58,6 @@ fun IncomesRoute(
 fun IncomesScreen(
     state: IncomesState,
     onIntent: (IncomesIntent) -> Unit,
-
     modifier: Modifier = Modifier
 ) {
     Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
@@ -108,6 +108,7 @@ fun IncomesScreen(
                     IncomeListCard(
                         incomes = state.incomes,
                         month = state.month,
+                        onIncomeClick = { onIntent(IncomesIntent.IncomeClicked(it)) },
                         onDeleteClick = { onIntent(IncomesIntent.DeleteClicked(it)) }
                     )
                 }

@@ -1,6 +1,8 @@
 package com.example.banka.presentation.screen.home.component
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import com.example.banka.R
 import com.example.banka.domain.model.BudgetSummary
 import com.example.banka.domain.model.Money
@@ -28,7 +31,11 @@ import com.example.banka.presentation.ui.format.format
 import com.example.banka.presentation.ui.theme.BankaTheme
 
 @Composable
-fun BalanceCard(summary: BudgetSummary, modifier: Modifier = Modifier) {
+fun BalanceCard(
+    summary: BudgetSummary,
+    onIncomeClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val colors = MaterialTheme.colorScheme
 
     BankaCard(
@@ -67,6 +74,7 @@ fun BalanceCard(summary: BudgetSummary, modifier: Modifier = Modifier) {
                 iconTint = colors.primaryContainer,
                 amount = summary.income,
                 amountColor = colors.primaryContainer,
+                onClick = onIncomeClick,
                 modifier = Modifier.weight(1f)
             )
             BalancePill(
@@ -79,7 +87,20 @@ fun BalanceCard(summary: BudgetSummary, modifier: Modifier = Modifier) {
             )
         }
 
-        CarryoverRow(carryover = summary.carryover)
+        Column(verticalArrangement = Arrangement.spacedBy(BankaTheme.spacing.sm)) {
+            if (summary.savings > Money.Zero) {
+                SummaryRow(
+                    iconRes = R.drawable.ic_savings,
+                    label = stringResource(R.string.home_savings),
+                    amount = summary.savings
+                )
+            }
+            SummaryRow(
+                iconRes = R.drawable.ic_history_toggle_off,
+                label = stringResource(R.string.home_carryover),
+                amount = summary.carryover
+            )
+        }
     }
 }
 
@@ -90,11 +111,13 @@ private fun BalancePill(
     iconTint: Color,
     amount: Money,
     amountColor: Color,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null
 ) {
     Column(
         modifier = modifier
             .clip(MaterialTheme.shapes.large)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .padding(BankaTheme.spacing.gutter),
         verticalArrangement = Arrangement.spacedBy(BankaTheme.spacing.xs)
@@ -120,7 +143,12 @@ private fun BalancePill(
 }
 
 @Composable
-private fun CarryoverRow(carryover: Money, modifier: Modifier = Modifier) {
+private fun SummaryRow(
+    @DrawableRes iconRes: Int,
+    label: String,
+    amount: Money,
+    modifier: Modifier = Modifier
+) {
     val colors = MaterialTheme.colorScheme
 
     Row(
@@ -137,21 +165,51 @@ private fun CarryoverRow(carryover: Money, modifier: Modifier = Modifier) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
-                painter = painterResource(R.drawable.ic_history_toggle_off),
+                painter = painterResource(iconRes),
                 contentDescription = null,
                 tint = colors.secondary,
                 modifier = Modifier.size(BankaTheme.sizes.iconXs)
             )
             Text(
-                text = stringResource(R.string.home_carryover),
+                text = label,
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.secondary
             )
         }
         Text(
-            text = carryover.format(),
+            text = amount.format(),
             style = MaterialTheme.typography.labelMedium,
             color = colors.onSurface
+        )
+    }
+}
+
+@Preview(name = "Balans — yığımla", showBackground = true, widthDp = 360)
+@Composable
+private fun BalanceCardWithSavingsPreview() {
+    BankaTheme {
+        BalanceCard(
+            summary = BudgetSummary(
+                income = Money.ofMajor(1800),
+                expenses = Money.ofMajor(740),
+                savings = Money.ofMajor(200)
+            ),
+            onIncomeClick = {}
+        )
+    }
+}
+
+@Preview(name = "Balans — mənfi, yığımsız", showBackground = true, widthDp = 360)
+@Composable
+private fun BalanceCardNegativePreview() {
+    BankaTheme {
+        BalanceCard(
+            summary = BudgetSummary(
+                income = Money.ofMajor(1800),
+                expenses = Money.ofMajor(1750),
+                carryover = Money.ofMajor(150)
+            ),
+            onIncomeClick = {}
         )
     }
 }

@@ -17,6 +17,7 @@ data class IncomesState(
 
 sealed interface IncomesIntent {
     data object AddClicked : IncomesIntent
+    data class IncomeClicked(val incomeId: Long) : IncomesIntent
     data class DeleteClicked(val income: Income) : IncomesIntent
     data object DeleteDismissed : IncomesIntent
     data object DeleteConfirmed : IncomesIntent
@@ -24,4 +25,5 @@ sealed interface IncomesIntent {
 
 sealed interface IncomesEffect {
     data object NavigateToNewIncome : IncomesEffect
+    data class NavigateToEditIncome(val incomeId: Long) : IncomesEffect
 }

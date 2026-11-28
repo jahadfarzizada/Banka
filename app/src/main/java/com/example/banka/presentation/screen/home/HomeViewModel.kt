@@ -4,6 +4,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.banka.core.mvi.MviViewModel
 import com.example.banka.domain.usecase.AddUnplannedExpenseUseCase
 import com.example.banka.domain.usecase.ObserveMonthlyBudgetUseCase
+import com.example.banka.domain.usecase.ObserveWorkspacesUseCase
+import com.example.banka.domain.usecase.SelectWorkspaceUseCase
 import com.example.banka.presentation.mapper.toHomeItem
 import com.example.banka.presentation.ui.format.isValidAmountInput
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -21,6 +23,8 @@ import kotlinx.coroutines.launch
 class HomeViewModel @Inject constructor(
     private val observeMonthlyBudget: ObserveMonthlyBudgetUseCase,
     private val addUnplannedExpense: AddUnplannedExpenseUseCase,
+    private val observeWorkspaces: ObserveWorkspacesUseCase,
+    private val selectWorkspace: SelectWorkspaceUseCase,
     clock: Clock
 ) : MviViewModel<HomeState, HomeIntent, HomeEffect>(
     initialState = HomeState(month = YearMonth.now(clock))
@@ -29,6 +33,7 @@ class HomeViewModel @Inject constructor(
 
     init {
         observeBudget()
+        observeWorkspaceList()
     }
 
     override fun onIntent(intent: HomeIntent) {
@@ -48,6 +53,7 @@ class HomeViewModel @Inject constructor(
             is HomeIntent.UnplannedNoteChanged -> updateForm {
                 copy(note = intent.value.take(MAX_NOTE_LENGTH))
             }
+            is HomeIntent.MonthSelected -> selectMonth(intent.month)
 
             HomeIntent.UnplannedExpenseSaved -> saveUnplannedExpense()
 
@@ -56,6 +62,9 @@ class HomeViewModel @Inject constructor(
             is HomeIntent.ExpenseClicked -> {
                 sendEffect(HomeEffect.NavigateToExpenseDetail(intent.expenseId))
             }
+            is HomeIntent.WorkspaceSelected -> selectWorkspace(intent.workspaceId)
+            HomeIntent.ManageWorkspacesClicked -> sendEffect(HomeEffect.NavigateToSettings)
+            HomeIntent.IncomeClicked -> sendEffect(HomeEffect.NavigateToIncomes)
         }
     }
 
@@ -66,6 +75,7 @@ class HomeViewModel @Inject constructor(
             .onEach { budget ->
                 setState {
                     copy(
+                        workspaceId = budget.workspace.id,
                         workspaceName = budget.workspace.name,
                         month = budget.month,
                         summary = budget.summary,
@@ -90,4 +100,16 @@ class HomeViewModel @Inject constructor(
     private companion object {
         const val MAX_NOTE_LENGTH = 60
     }
+
+    private fun selectMonth(target: YearMonth) {
+        month.value = target
+        setState { copy(month = target) }
+    }
+
+    private fun observeWorkspaceList() {
+        observeWorkspaces()
+            .onEach { workspaces -> setState { copy(workspaces = workspaces) } }
+            .launchIn(viewModelScope)
+    }
 }
+

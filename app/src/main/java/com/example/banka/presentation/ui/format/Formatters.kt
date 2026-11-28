@@ -17,16 +17,23 @@ private const val FRACTION_PATTERN = "#,##0.00"
 private val AzLocale: Locale = Locale.forLanguageTag("az")
 private val DayMonthFormatter = DateTimeFormatter.ofPattern("d MMMM", AzLocale)
 private val MonthYearFormatter = DateTimeFormatter.ofPattern("LLLL yyyy", AzLocale)
+private val MonthNameFormatter = DateTimeFormatter.ofPattern("LLLL", AzLocale)
+private val FullDateFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy", AzLocale)
+private val ShortMonthFormatter = DateTimeFormatter.ofPattern("LLL", AzLocale)
+
 private val MoneySymbols = DecimalFormatSymbols(Locale.ROOT).apply {
     groupingSeparator = NBSP
     decimalSeparator = '.'
 }
 
-fun Money.format(): String {
+fun Money.formatAmount(): String {
     val pattern = if (minorUnits % 100 == 0L) WHOLE_PATTERN else FRACTION_PATTERN
-    return DecimalFormat(pattern, MoneySymbols).format(toBigDecimal()) + NBSP + CURRENCY_SYMBOL
+    return DecimalFormat(pattern, MoneySymbols).format(toBigDecimal())
 }
 
+fun Money.format(): String = formatAmount() + NBSP + CURRENCY_SYMBOL
+
+fun Float.formatPercent(): String = String.format(Locale.ROOT, "%.1f%%", this * 100)
 fun Money.formatAsExpense(): String = "-$NBSP${format()}"
 
 fun LocalDate.toDayMonth(): String = format(DayMonthFormatter)
@@ -34,7 +41,6 @@ fun LocalDate.toDayMonth(): String = format(DayMonthFormatter)
 fun YearMonth.toMonthYear(): String =
     format(MonthYearFormatter).replaceFirstChar { it.titlecase(AzLocale) }
 
-private val FullDateFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy", AzLocale)
 
 fun LocalDate.toFullDate(): String = format(FullDateFormatter)
 
@@ -51,3 +57,13 @@ fun Int.azOrdinalSuffix(): String {
 }
 
 fun Money.formatAsIncome(): String = "+$NBSP${format()}"
+
+
+fun YearMonth.toMonthName(): String =
+    format(MonthNameFormatter).replaceFirstChar { it.titlecase(AzLocale) }
+
+fun String.uppercaseAz(): String = uppercase(AzLocale)
+
+
+fun YearMonth.toShortMonthName(): String =
+    format(ShortMonthFormatter).removeSuffix(".").replaceFirstChar { it.titlecase(AzLocale) }

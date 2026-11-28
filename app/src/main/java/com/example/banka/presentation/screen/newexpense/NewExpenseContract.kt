@@ -3,13 +3,16 @@ package com.example.banka.presentation.screen.newexpense
 import androidx.annotation.StringRes
 import com.example.banka.R
 import com.example.banka.domain.model.AmountType
+import com.example.banka.domain.model.Expense
 import com.example.banka.domain.model.ExpenseCategory
 import com.example.banka.domain.model.ExpenseIcon
 import com.example.banka.domain.model.ExpenseTerm
 import com.example.banka.domain.model.Money
+import com.example.banka.domain.model.Schedule
+import com.example.banka.presentation.ui.format.toInputText
 import java.time.LocalDate
 
-enum class Recurrence(@StringRes val labelRes: Int) {
+enum class Recurrence(@param:StringRes val labelRes: Int) {
     MONTHLY(R.string.attribute_monthly),
     ONE_TIME(R.string.attribute_one_time)
 }
@@ -27,6 +30,8 @@ data class NewExpenseState(
     val paymentDay: Int,
     val endDate: LocalDate,
     val isOpenEnded: Boolean = false,
+    val isEditing: Boolean = false,
+    val isLoading: Boolean = false,
     val isSaving: Boolean = false
 ) {
     val parsedAmount: Money?
@@ -36,7 +41,10 @@ data class NewExpenseState(
         get() = recurrence == Recurrence.ONE_TIME || isOpenEnded || !endDate.isBefore(startDate)
 
     val canSave: Boolean
-        get() = title.isNotBlank() && parsedAmount != null && isEndDateValid && !isSaving
+        get() = title.isNotBlank() && parsedAmount != null && isEndDateValid && !isSaving && !isLoading
+
+    val categoryOptions: List<ExpenseCategory>
+        get() = if (category == ExpenseCategory.UNPLANNED) ExpenseCategory.entries else SelectableCategories
 
     companion object {
         val SelectableCategories: List<ExpenseCategory> =
@@ -47,6 +55,25 @@ data class NewExpenseState(
             paymentDay = today.dayOfMonth,
             endDate = today.plusYears(1)
         )
+
+        fun from(expense: Expense): NewExpenseState {
+            val start = expense.schedule.firstDate
+            val monthly = expense.schedule as? Schedule.Monthly
+            return NewExpenseState(
+                title = expense.title,
+                icon = expense.icon,
+                category = expense.category,
+                recurrence = if (monthly != null) Recurrence.MONTHLY else Recurrence.ONE_TIME,
+                term = expense.term ?: ExpenseTerm.SHORT,
+                amount = expense.amount.toInputText(),
+                amountType = expense.amountType,
+                startDate = start,
+                paymentDay = monthly?.paymentDay ?: start.dayOfMonth,
+                endDate = monthly?.endDate ?: start.plusYears(1),
+                isOpenEnded = monthly != null && monthly.endDate == null,
+                isEditing = true
+            )
+        }
     }
 }
 

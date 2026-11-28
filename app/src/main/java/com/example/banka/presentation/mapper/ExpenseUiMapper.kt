@@ -41,7 +41,7 @@ fun Schedule.summary(): UiText = when (this) {
     )
 }
 
-private fun Expense.attributes(): List<UiText> = buildList {
+fun Expense.attributes(): List<UiText> = buildList {
     add(
         UiText.Resource(
             if (schedule is Schedule.Monthly) R.string.attribute_monthly

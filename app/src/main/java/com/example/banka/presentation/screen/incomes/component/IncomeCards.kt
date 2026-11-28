@@ -1,6 +1,7 @@
 package com.example.banka.presentation.screen.incomes.component
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -19,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -69,6 +71,7 @@ fun IncomeSummaryCard(total: Money, month: YearMonth, modifier: Modifier = Modif
 fun IncomeListCard(
     incomes: List<Income>,
     month: YearMonth,
+    onIncomeClick: (Long) -> Unit,
     onDeleteClick: (Income) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -96,7 +99,12 @@ fun IncomeListCard(
                             color = MaterialTheme.colorScheme.surfaceContainerHigh
                         )
                     }
-                    IncomeRow(income = income, month = month, onDeleteClick = { onDeleteClick(income) })
+                    IncomeRow(
+                        income = income,
+                        month = month,
+                        onClick = { onIncomeClick(income.id) },
+                        onDeleteClick = { onDeleteClick(income) }
+                    )
                 }
             }
         }
@@ -105,12 +113,19 @@ fun IncomeListCard(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun IncomeRow(income: Income, month: YearMonth, onDeleteClick: () -> Unit) {
+private fun IncomeRow(
+    income: Income,
+    month: YearMonth,
+    onClick: () -> Unit,
+    onDeleteClick: () -> Unit
+) {
     val colors = MaterialTheme.colorScheme
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .clickable(onClick = onClick)
             .padding(start = BankaTheme.spacing.gutter, top = BankaTheme.spacing.gutter, bottom = BankaTheme.spacing.gutter),
         horizontalArrangement = Arrangement.spacedBy(BankaTheme.spacing.gutter),
         verticalAlignment = Alignment.CenterVertically

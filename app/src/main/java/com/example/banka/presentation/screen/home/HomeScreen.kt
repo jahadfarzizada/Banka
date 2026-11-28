@@ -8,6 +8,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -19,6 +22,7 @@ import com.example.banka.presentation.screen.home.component.ExpensesSectionHeade
 import com.example.banka.presentation.screen.home.component.HomeHeader
 import com.example.banka.presentation.screen.home.component.UnplannedExpenseSheet
 import com.example.banka.presentation.screen.home.component.WorkspaceMonthBar
+import com.example.banka.presentation.ui.component.BankaMonthPickerSheet
 import com.example.banka.presentation.ui.theme.BankaTheme
 
 @Composable
@@ -26,6 +30,7 @@ fun HomeRoute(
     onNavigateToNewExpense: () -> Unit,
     onNavigateToExpenseDetail: (Long) -> Unit,
     onNavigateToIncomes: () -> Unit,
+    onNavigateToSettings: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -34,7 +39,8 @@ fun HomeRoute(
         when (effect) {
             HomeEffect.NavigateToNewExpense -> onNavigateToNewExpense()
             is HomeEffect.NavigateToExpenseDetail -> onNavigateToExpenseDetail(effect.expenseId)
-
+            HomeEffect.NavigateToSettings -> onNavigateToSettings()
+            HomeEffect.NavigateToIncomes -> onNavigateToIncomes()
         }
     }
 
@@ -47,6 +53,7 @@ fun HomeScreen(
     onIntent: (HomeIntent) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var isMonthPickerOpen by rememberSaveable { mutableStateOf(false) }
     Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
         LazyColumn(
             modifier = Modifier
@@ -60,9 +67,22 @@ fun HomeScreen(
         ) {
             item(key = "header") { HomeHeader() }
             item(key = "workspace") {
-                WorkspaceMonthBar(workspaceName = state.workspaceName, month = state.month)
+                WorkspaceMonthBar(
+                    workspaceName = state.workspaceName,
+                    workspaces = state.workspaces,
+                    currentWorkspaceId = state.workspaceId,
+                    month = state.month,
+                    onWorkspaceSelect = { onIntent(HomeIntent.WorkspaceSelected(it)) },
+                    onManageWorkspaces = { onIntent(HomeIntent.ManageWorkspacesClicked) },
+                    onMonthClick = { isMonthPickerOpen = true }
+                )
             }
-            item(key = "balance") { BalanceCard(summary = state.summary) }
+            item(key = "balance") {
+                BalanceCard(
+                    summary = state.summary,
+                    onIncomeClick = { onIntent(HomeIntent.IncomeClicked) }
+                )
+            }
             item(key = "expensesHeader") {
                 ExpensesSectionHeader(
                     onUnplannedClick = { onIntent(HomeIntent.UnplannedExpenseClicked) },
@@ -85,6 +105,18 @@ fun HomeScreen(
             onNoteChange = { onIntent(HomeIntent.UnplannedNoteChanged(it)) },
             onSave = { onIntent(HomeIntent.UnplannedExpenseSaved) },
             onDismiss = { onIntent(HomeIntent.UnplannedExpenseDismissed) }
+        )
+    }
+
+    if (isMonthPickerOpen) {
+        BankaMonthPickerSheet(
+            selected = state.month,
+            current = state.currentMonth,
+            onSelect = {
+                onIntent(HomeIntent.MonthSelected(it))
+                isMonthPickerOpen = false
+            },
+            onDismiss = { isMonthPickerOpen = false }
         )
     }
 }

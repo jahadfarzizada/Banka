@@ -9,6 +9,9 @@ sealed interface BankaRoutes : NavKey {
     data object Home : BankaRoutes
 
     @Serializable
+    data object Incomes : BankaRoutes
+
+    @Serializable
     data object Expenses : BankaRoutes
 
     @Serializable
@@ -21,11 +24,24 @@ sealed interface BankaRoutes : NavKey {
     data object NewExpense : BankaRoutes
 
     @Serializable
+    data class EditExpense(val expenseId: Long) : BankaRoutes
+
+    @Serializable
     data class ExpenseDetail(val expenseId: Long) : BankaRoutes
 
     @Serializable
-    data object Incomes : BankaRoutes
+    data object NewIncome : BankaRoutes
 
     @Serializable
-    data object NewIncome : BankaRoutes
+    data class EditIncome(val incomeId: Long) : BankaRoutes
+
+    @Serializable
+    data object NewSaving : BankaRoutes
+
+    @Serializable
+    data class EditSaving(val savingId: Long) : BankaRoutes
+
+    @Serializable
+    data class SavingDetail(val savingId: Long) : BankaRoutes
 }
+

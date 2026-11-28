@@ -6,6 +6,7 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.example.banka.data.local.BankaDatabase
 import com.example.banka.data.local.dao.ExpenseDao
 import com.example.banka.data.local.dao.IncomeDao
+import com.example.banka.data.local.dao.SavingDao
 import com.example.banka.data.local.dao.WorkspaceDao
 import dagger.Module
 import dagger.Provides
@@ -34,10 +35,10 @@ object DatabaseModule {
 
     @Provides
     fun provideWorkspaceDao(db: BankaDatabase): WorkspaceDao = db.workspaceDao()
-
     @Provides
     fun provideExpenseDao(db: BankaDatabase): ExpenseDao = db.expenseDao()
-
     @Provides
     fun provideIncomeDao(db: BankaDatabase): IncomeDao = db.incomeDao()
+    @Provides
+    fun provideSavingDao(db: BankaDatabase): SavingDao = db.savingDao()
 }

@@ -6,28 +6,42 @@ import com.example.banka.domain.model.Income
 import com.example.banka.domain.model.Money
 import com.example.banka.domain.model.Schedule
 import com.example.banka.domain.usecase.AddIncomeUseCase
+import com.example.banka.domain.usecase.GetIncomeUseCase
 import com.example.banka.domain.usecase.ObserveCurrentWorkspaceUseCase
+import com.example.banka.domain.usecase.UpdateIncomeUseCase
 import com.example.banka.presentation.ui.format.isValidAmountInput
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.YearMonth
-import javax.inject.Inject
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
-@HiltViewModel
-class NewIncomeViewModel @Inject constructor(
+@HiltViewModel(assistedFactory = NewIncomeViewModel.Factory::class)
+class NewIncomeViewModel @AssistedInject constructor(
+    @Assisted incomeId: Long?,
     observeCurrentWorkspace: ObserveCurrentWorkspaceUseCase,
+    private val getIncome: GetIncomeUseCase,
     private val addIncome: AddIncomeUseCase,
+    private val updateIncome: UpdateIncomeUseCase,
     clock: Clock
 ) : MviViewModel<NewIncomeState, NewIncomeIntent, NewIncomeEffect>(
-    initialState = NewIncomeState.initial(YearMonth.now(clock))
+    initialState = NewIncomeState.initial(YearMonth.now(clock)).copy(
+        isEditing = incomeId != null,
+        isLoading = incomeId != null
+    )
 ) {
+    private var original: Income? = null
+
     init {
         observeCurrentWorkspace()
             .onEach { workspace -> setState { copy(workspaceName = workspace.name) } }
             .launchIn(viewModelScope)
+
+        if (incomeId != null) load(incomeId)
     }
 
     override fun onIntent(intent: NewIncomeIntent) {
@@ -44,6 +58,18 @@ class NewIncomeViewModel @Inject constructor(
         }
     }
 
+    private fun load(incomeId: Long) {
+        viewModelScope.launch {
+            val income = getIncome(incomeId)
+            if (income == null) {
+                sendEffect(NewIncomeEffect.NavigateBack)
+                return@launch
+            }
+            original = income
+            setState { NewIncomeState.from(income).copy(workspaceName = workspaceName) }
+        }
+    }
+
     private fun save() {
         val state = currentState
         val amount = state.parsedAmount ?: return
@@ -51,7 +77,13 @@ class NewIncomeViewModel @Inject constructor(
 
         setState { copy(isSaving = true) }
         viewModelScope.launch {
-            addIncome(state.toIncome(amount))
+            val income = state.toIncome(amount)
+            val existing = original
+            if (existing == null) {
+                addIncome(income)
+            } else {
+                updateIncome(income.copy(id = existing.id, workspaceId = existing.workspaceId))
+            }
             sendEffect(NewIncomeEffect.NavigateBack)
         }
     }
@@ -68,6 +100,11 @@ class NewIncomeViewModel @Inject constructor(
             IncomeRecurrence.UNTIL_DATE -> Schedule.Monthly(startDate, startDate.dayOfMonth, endDate)
         }
     )
+
+    @AssistedFactory
+    interface Factory {
+        fun create(incomeId: Long?): NewIncomeViewModel
+    }
 
     private companion object {
         const val MAX_TITLE_LENGTH = 40

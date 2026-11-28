@@ -9,12 +9,27 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface WorkspaceDao {
 
-    @Query("SELECT * FROM workspaces ORDER BY id LIMIT 1")
-    fun observeFirst(): Flow<WorkspaceEntity?>
+    @Query("SELECT * FROM workspaces ORDER BY is_default DESC, id")
+    fun observeAll(): Flow<List<WorkspaceEntity>>
+
+    @Query("SELECT * FROM workspaces WHERE id = :id")
+    fun observeById(id: Long): Flow<WorkspaceEntity?>
+
+    @Query("SELECT * FROM workspaces ORDER BY is_default DESC, id LIMIT 1")
+    suspend fun getDefault(): WorkspaceEntity?
+
+    @Query("SELECT COUNT(*) FROM workspaces")
+    suspend fun count(): Int
 
     @Insert
     suspend fun insert(workspace: WorkspaceEntity): Long
 
-    @Query("SELECT * FROM workspaces WHERE id = :id")
-    fun observeById(id: Long): Flow<WorkspaceEntity?>
+    @Query("UPDATE workspaces SET name = :name WHERE id = :id")
+    suspend fun rename(id: Long, name: String)
+
+    @Query("UPDATE workspaces SET is_default = (id = :id)")
+    suspend fun setDefault(id: Long)
+
+    @Query("DELETE FROM workspaces WHERE id = :id")
+    suspend fun deleteById(id: Long)
 }

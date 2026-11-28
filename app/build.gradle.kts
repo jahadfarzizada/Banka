@@ -77,4 +77,5 @@ dependencies {
     implementation(libs.room3.runtime)
     ksp(libs.room3.compiler)
     implementation(libs.sqlite.bundled)
+    implementation(libs.androidx.core.splashscreen)
 }

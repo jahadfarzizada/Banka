@@ -10,6 +10,7 @@ data class ExpenseDetailState(
 )
 
 sealed interface ExpenseDetailIntent {
+    data object EditClicked : ExpenseDetailIntent
     data object DeleteClicked : ExpenseDetailIntent
     data object DeleteDismissed : ExpenseDetailIntent
     data object DeleteConfirmed : ExpenseDetailIntent
@@ -17,4 +18,5 @@ sealed interface ExpenseDetailIntent {
 
 sealed interface ExpenseDetailEffect {
     data object NavigateBack : ExpenseDetailEffect
+    data class NavigateToEdit(val expenseId: Long) : ExpenseDetailEffect
 }

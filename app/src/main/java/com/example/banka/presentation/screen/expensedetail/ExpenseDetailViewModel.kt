@@ -33,6 +33,7 @@ class ExpenseDetailViewModel @AssistedInject constructor(
 
     override fun onIntent(intent: ExpenseDetailIntent) {
         when (intent) {
+            ExpenseDetailIntent.EditClicked -> sendEffect(ExpenseDetailEffect.NavigateToEdit(expenseId))
             ExpenseDetailIntent.DeleteClicked -> setState { copy(isDeleteDialogOpen = true) }
             ExpenseDetailIntent.DeleteDismissed -> setState { copy(isDeleteDialogOpen = false) }
             ExpenseDetailIntent.DeleteConfirmed -> delete()

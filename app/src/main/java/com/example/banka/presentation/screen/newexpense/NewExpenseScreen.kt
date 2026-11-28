@@ -33,10 +33,10 @@ import com.example.banka.presentation.screen.newexpense.component.IconPickerShee
 import com.example.banka.presentation.screen.newexpense.component.NameSection
 import com.example.banka.presentation.screen.newexpense.component.ScheduleSection
 import com.example.banka.presentation.screen.newexpense.component.SyncInfoCard
-import com.example.banka.presentation.screen.newexpense.component.WorkspaceBadge
 import com.example.banka.presentation.ui.component.BankaDatePickerDialog
 import com.example.banka.presentation.ui.component.BankaPrimaryButton
 import com.example.banka.presentation.ui.component.BankaTopBar
+import com.example.banka.presentation.ui.component.WorkspaceBadge
 import com.example.banka.presentation.ui.theme.BankaTheme
 import java.time.LocalDate
 
@@ -45,7 +45,11 @@ private enum class DateTarget { START, END }
 @Composable
 fun NewExpenseRoute(
     onBack: () -> Unit,
-    viewModel: NewExpenseViewModel = hiltViewModel()
+    expenseId: Long? = null,
+    viewModel: NewExpenseViewModel =
+        hiltViewModel<NewExpenseViewModel, NewExpenseViewModel.Factory>(
+            creationCallback = { factory -> factory.create(expenseId) }
+        )
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -79,7 +83,12 @@ fun NewExpenseScreen(
                 .padding(bottom = BankaTheme.spacing.xl),
             verticalArrangement = Arrangement.spacedBy(BankaTheme.spacing.md)
         ) {
-            BankaTopBar(title = stringResource(R.string.new_expense_title), onBack = onBack)
+            BankaTopBar(
+                title = stringResource(
+                    if (state.isEditing) R.string.edit_expense_title else R.string.new_expense_title
+                ),
+                onBack = onBack
+            )
 
             WorkspaceBadge(name = state.workspaceName)
 
@@ -92,7 +101,7 @@ fun NewExpenseScreen(
 
             CategorySection(
                 selected = state.category,
-                options = NewExpenseState.SelectableCategories,
+                options = state.categoryOptions,
                 onSelect = { onIntent(NewExpenseIntent.CategorySelected(it)) }
             )
 
@@ -180,6 +189,24 @@ private fun NewExpenseScreenMonthlyPreview() {
                 workspaceName = "Home",
                 title = "Telefon krediti",
                 amount = "75.00"
+            ),
+            onIntent = {},
+            onBack = {}
+        )
+    }
+}
+
+@Preview(name = "Xərci redaktə et", showBackground = true, heightDp = 1300)
+@Composable
+private fun EditExpenseScreenPreview() {
+    BankaTheme {
+        NewExpenseScreen(
+            state = NewExpenseState.initial(LocalDate.of(2026, 11, 1)).copy(
+                workspaceName = "Home",
+                title = "İpoteka",
+                amount = "428.5",
+                isOpenEnded = true,
+                isEditing = true
             ),
             onIntent = {},
             onBack = {}
